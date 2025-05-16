@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Item Upload</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<style>
+    body {
+        background-color: rgb(255, 255, 255);
+    }
+</style>
+<body>
+    <form method="POST" action="/items" enctype="multipart/form-data" id="createForm">
+        <div id="preview"></div>
+        <div class="input_box">
+            <label for="picture" class="form-label">Select Picture</label>
+            <input type="file" id="picture" name="picture" 
+            placeholder="Select picture" 
+            onchange="getImagePreview(event)" 
+            accept="image/apng, image/avif, image/gif, image/jpeg, image/png, image/svg+xml, image/webp" 
+            required>
+        </div>
+
+        <div class="input_box">
+            <label for="title">Name of Item</label>
+            <input type="text" class="form-control" id="title" name="title" 
+            placeholder="Name of item" required autocomplete="on" style="text-transform: capitalize;">
+        </div>
+
+        <div class="input_box">
+            <label for="price">Price Of Item</label>
+            <input type="text" class="form-control" id="price" name="price" 
+            placeholder="Price of item" required autocomplete="on">
+        </div>
+
+        <div class="input_box">
+            <label for="details">Details</label>
+            <textarea name="details" id="details" autocomplete="on" autocapitalize="words" 
+            style="height: 100px; width: 400px;"></textarea>
+        </div>
+        <br>
+        <button type="button" id="submit" name="submit" class="btn btn-primary">Upload</button>
+    </form>
+
+    <!-- Live Image Preview -->
+    <script>
+        function getImagePreview(event) {
+            const image = URL.createObjectURL(event.target.files[0]);
+            const imagediv = document.getElementById('preview');
+            const newimg = document.createElement('img');
+            imagediv.innerHTML = '';
+            newimg.src = image;
+            newimg.width = '300';
+            imagediv.appendChild(newimg);
+        }
+    </script>
+
+    <!-- Compress Image and Submit Form -->
+    <script>
+        const MAX_WIDTH = 320; // Max width for compression
+        const MAX_HEIGHT = 180; // Max height for compression
+        const MIME_TYPE = "image/jpeg"; // Format for compressed image
+        const QUALITY = 0.7; // Compression quality
+
+        const originalImageInput = document.getElementById("picture");
+        const submitButton = document.getElementById("submit");
+
+        submitButton.addEventListener("click", async (e) => {
+            e.preventDefault();
+            
+            const file = originalImageInput.files[0];
+            if (!file || !file.type.includes('image')) {
+                alert('Please upload a valid image file.');
+                return;
+            }
+
+            // Create an image element to load the original image
+            const img = new Image();
+            const blobURL = URL.createObjectURL(file);
+            img.src = blobURL;
+
+            img.onload = () => {
+                URL.revokeObjectURL(blobURL);
+
+                // Create a canvas to compress the image
+                const canvas = document.createElement("canvas");
+                const [newWidth, newHeight] = calculateSize(img, MAX_WIDTH, MAX_HEIGHT);
+                canvas.width = newWidth;
+                canvas.height = newHeight;
+
+                const ctx = canvas.getContext("2d");
+                ctx.drawImage(img, 0, 0, newWidth, newHeight);
+
+                // Convert the canvas content to a Blob
+                canvas.toBlob((blob) => {
+                    // Create a new File object for the compressed image
+                    const compressedFile = new File([blob], file.name, { type: MIME_TYPE });
+
+                    // Create FormData for submission
+                    const formdata = new FormData(document.getElementById('createForm'));
+                    //formdata.set('picture', compressedFile);   uncomment to reduce picture quality
+                    //code above Replace original image with compressed one
+
+                    // Submit the form using fetch
+                    fetch('/items', {
+                        method: 'POST',
+                        body: formdata
+                    })
+                    .then(response => {
+                        if (!response.ok) {throw new Error('Failed to submit form');} 
+                        else{
+                        document.getElementById('createForm').reset(); // Clear the form
+                        document.getElementById('preview').innerHTML = '';    // Clear the preview
+                    }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('An error occurred: ' + error.message);
+                    });
+                }, MIME_TYPE, QUALITY);
+            };
+        });
+
+        function calculateSize(img, maxWidth, maxHeight) {
+            let width = img.width;
+            let height = img.height;
+
+            // Resize while maintaining aspect ratio
+            if (width > height) {
+                if (width > maxWidth) {
+                    height = Math.round((height * maxWidth) / width);
+                    width = maxWidth;
+                }
+            } else {
+                if (height > maxHeight) {
+                    width = Math.round((width * maxHeight) / height);
+                    height = maxHeight;
+                }
+            }
+            return [width, height];
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Registration </title>
+    <link rel="stylesheet" href="style4.css">
+   </head>
+   <style>
+    body{
+      background-color: aliceblue;
+    }
+   </style>
+<body>
+  <div class="wrapper">
+    <h2>Registration</h2>
+    <form action="/register" method="POST" id="createForm">
+
+      <div class="input-box">
+          <label for="username">Username</label>
+          <input type="text" class="form-control" id="uname" name="username" aria-describedby="emailHelp" placeholder="enter your username" required, autocomplete="ON">
+      </div>
+      <br>
+      <div class="input-box">
+        <label for="email">Email</label>
+        <input type="email" class="form-control"  id="email" name="email" aria-describedby="emailHelp" placeholder="enter your email" required, autocomplete="ON"  pattern="[a-z0-9._%+-]+@[a-z0-9.-]+.[a-z]{2,4}$" title="abc@something.com">
+      </div>
+      <br>
+      <div class="input-box">
+        <label for="phone">Phone Number</label>
+        <input type="tel" id="phone" class="form-control"   name="phone" aria-describedby="emailHelp" placeholder="enter your phone number" required, autocomplete="ON" pattern="[0-9]{10}" title="phone number not valid">
+      </div>
+      <br>
+      <div class="input-box">
+        <label for="passwd">Password</label>
+        <input type="password" id="passwd" name="passwd" placeholder="Enter your password" required pattern=".{6,}" title="Must contain at least 6 characters">
+      </div>
+      <br>
+      <div class="policy">
+        <input type="checkbox">
+        <h3>I accept all terms & condition</h3>
+      </div>
+
+      <div class="input-box button">
+        <input type="Submit" name="submit" id="submit">
+      </div>
+      <div class="text">
+        <h3>Already have an account? <a href="/login">Login now</a></h3>
+      </div>
+    </form>
+  </div>
+
+
+  <script>
+    document.getElementById('createForm').addEventListener('submit', function(event) {
+      event.preventDefault(); // Prevent default form submission
+  
+      const formdata = new FormData(this);
+  
+      fetch('/register', {
+          method: 'POST',
+          body: new URLSearchParams(formdata),
+          headers: {
+              'Content-Type': 'application/x-www-form-urlencoded',
+          },
+      })
+      .then(response => {
+          if (!response.ok) {throw new Error('Failed to submit form');}
+          else{
+          this.reset();
+          alert("check your email and verify")
+          window.location.href = "/login";
+        };// Clear the form
+      })
+      .catch(error => {
+          console.error('Error:', error);
+          alert('An error occurred: ' + error.message);
+      });
+  });
+</script>
+    
+  <script>
+    var sub= document.getElementById("submit");
+    sub.textContent("Sign up")
+
+</script>
+
+</body>
+</html>

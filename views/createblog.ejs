@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Blog</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #fff;
+            margin: 0;
+            font-family: Arial, sans-serif;
+            padding: 1rem;
+        }
+
+        form {
+            max-width: 700px;
+            margin: auto;
+            padding: 1rem;
+            background: #f9f9f9;
+            border-radius: 8px;
+        }
+
+        .input_box {
+            margin-bottom: 1rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input_box label {
+            margin-bottom: 0.5rem;
+        }
+
+        .input_box input,
+        .input_box textarea {
+            padding: 0.75rem;
+            font-size: 1rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            width: 100%;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 150px; /* Adjusted min-height for better responsiveness */
+            overflow: hidden; /* Hide scrollbar initially */
+        }
+
+        #preview img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            margin-bottom: 1rem;
+        }
+
+        button {
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            color: #fff;
+            background-color: #007bff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        @media (max-width: 600px) {
+            form {
+                padding: 0.5rem;
+            }
+
+            textarea {
+                min-height: 100px; /* Further adjusted for smaller screens */
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <form method="POST" action="/createblog" enctype="multipart/form-data" id="createForm">
+        <div id="preview"></div>
+        <div class="input_box">
+            <label for="picture" class="form-label">Select Picture</label>
+            <input type="file" id="picture" name="picture"
+            placeholder="Select picture"
+            onchange="getImagePreview(event)"
+            accept="image/apng, image/avif, image/gif, image/jpeg, image/png, image/svg+xml, image/webp"
+            required>
+        </div>
+
+        <div class="input_box">
+            <label for="title">Title</label>
+            <input type="text" class="form-control" id="title" name="title"
+            placeholder="Title here...." required autocomplete="on" style="text-transform: capitalize;">
+        </div>
+
+        <div class="input_box">
+            <label for="details">Content</label>
+            <textarea name="content" id="content" autocomplete="on" autocapitalize="words"
+           oninput="autoResize(this)"></textarea>
+        </div>
+        <div class="input_box">
+            <label for="author">Author</label>
+            <input type="text" class="form-control" id="author" name="author"
+            placeholder="Author name...." required autocomplete="on" style="text-transform: capitalize;">
+        </div>
+        <br>
+        <button type="button" id="submit" name="submit" class="btn btn-primary">Upload</button>
+    </form>
+
+    <script>
+        function getImagePreview(event) {
+            const image = URL.createObjectURL(event.target.files[0]);
+            const imagediv = document.getElementById('preview');
+            const newimg = document.createElement('img');
+            imagediv.innerHTML = '';
+            newimg.src = image;
+            newimg.style.maxWidth = '100%';
+            newimg.style.height = 'auto';
+            imagediv.appendChild(newimg);
+        }
+
+        function autoResize(textarea) {
+            textarea.style.height = 'auto';
+            textarea.style.height = textarea.scrollHeight + 'px';
+        }
+
+        // Call autoResize on initial load to adjust for any default content
+        document.addEventListener('DOMContentLoaded', function() {
+            const textarea = document.getElementById('content');
+            if (textarea) {
+                autoResize(textarea);
+            }
+        });
+    </script>
+
+    <script>
+        const MAX_WIDTH = 320; // Max width for compression
+        const MAX_HEIGHT = 180; // Max height for compression
+        const MIME_TYPE = "image/jpeg"; // Format for compressed image
+        const QUALITY = 0.7; // Compression quality
+
+        const originalImageInput = document.getElementById("picture");
+        const submitButton = document.getElementById("submit");
+
+        submitButton.addEventListener("click", async (e) => {
+            e.preventDefault();
+
+            const file = originalImageInput.files[0];
+            if (!file || !file.type.includes('image')) {
+                alert('Please upload a valid image file.');
+                return;
+            }
+
+            // Create an image element to load the original image
+            const img = new Image();
+            const blobURL = URL.createObjectURL(file);
+            img.src = blobURL;
+
+            img.onload = () => {
+                URL.revokeObjectURL(blobURL);
+
+                // Create a canvas to compress the image
+                const canvas = document.createElement("canvas");
+                const [newWidth, newHeight] = calculateSize(img, MAX_WIDTH, MAX_HEIGHT);
+                canvas.width = newWidth;
+                canvas.height = newHeight;
+
+                const ctx = canvas.getContext("2d");
+                ctx.drawImage(img, 0, 0, newWidth, newHeight);
+
+                // Convert the canvas content to a Blob
+                canvas.toBlob((blob) => {
+                    // Create a new File object for the compressed image
+                    const compressedFile = new File([blob], file.name, { type: MIME_TYPE });
+
+                    // Create FormData for submission
+                    const formdata = new FormData(document.getElementById('createForm'));
+                    //formdata.set('picture', compressedFile);   uncomment to reduce picture quality
+                    //code above Replace original image with compressed one
+
+                    // Submit the form using fetch
+                    fetch('/createblog', {
+                        method: 'POST',
+                        body: formdata
+                    })
+                    .then(response => {
+                        if (!response.ok) {throw new Error('Failed to submit form');}
+                        else{
+                        document.getElementById('createForm').reset(); // Clear the form
+                        document.getElementById('preview').innerHTML = '';    // Clear the preview
+                    }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('An error occurred: ' + error.message);
+                    });
+                }, MIME_TYPE, QUALITY);
+            };
+        });
+
+        function calculateSize(img, maxWidth, maxHeight) {
+            let width = img.width;
+            let height = img.height;
+
+            // Resize while maintaining aspect ratio
+            if (width > height) {
+                if (width > maxWidth) {
+                    height = Math.round((height * maxWidth) / width);
+                    width = maxWidth;
+                }
+            } else {
+                if (height > maxHeight) {
+                    width = Math.round((width * maxHeight) / height);
+                    height = maxHeight;
+                }
+            }
+            return [width, height];
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cart</title>
+  <link rel="stylesheet" href="maincss/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/css/intlTelInput.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/js/intlTelInput.min.js"></script>
+<style>
+ 
+table {
+  border: 1px solid #ccc;
+  border-collapse: collapse;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  table-layout: fixed;
+}
+
+table caption {
+  font-size: 1.5em;
+  margin: .5em 0 .75em;
+}
+
+table tr {
+  background-color: #f8f8f8;
+  border: 1px solid #ddd;
+  padding: .35em;
+}
+
+table th,
+table td {
+  padding: .625em;
+  text-align: center;
+}
+
+table th {
+  font-size: .85em;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+@media screen and (max-width: 600px) {
+  table {
+    border: 0;
+  }
+
+  table caption {
+    font-size: 1.3em;
+  }
+
+  table thead {
+    border: none;
+    clip: rect(0 0 0 0);
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    padding: 0;
+    position: absolute;
+    width: 1px;
+  }
+
+  table tr {
+    border-bottom: 3px solid #ddd;
+    display: block;
+    margin-bottom: .625em;
+  }
+
+ /*Here we are setting each td display to block*/
+  table td {
+    border-bottom: 1px solid #ddd;
+    display: block;
+    font-size: .8em;
+    text-align: right;
+  }
+
+/*
+Now the other data-label that we have added on each td comes into play.
+*/
+
+  table td::before {
+    content: attr(data-label);
+    float: left;
+    font-weight: bold;
+    text-transform: uppercase;
+  }
+
+  table td:last-child {
+    border-bottom: 0;
+  }
+}
+/* general styling */
+body {
+  font-family: "Open Sans", sans-serif;
+  line-height: 1.25;
+}
+
+   @media(min-width: 576px){
+  .container{
+    max-width: 540px;
+  }
+}
+
+@media(min-width: 768px){
+  .container{
+    max-width: 720px;
+  }
+}
+
+.container{
+    width:100%;
+    margin: 3.2rem auto 0 auto;
+}
+
+
+</style>
+
+
+<body>
+  <% if (sessionitems && sessionitems.length > 0) { %>
+  <table class="table-hover">
+    <thead class='thead-light'>
+      <tr>
+        <th></th>
+        <th>Order No.</th>
+        <th>Item ID</th>
+        <th>Name</th>
+        <th>Price</th>
+        <th>Quantity</th>
+        <th>Total</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% sessionitems.forEach(sessionitem => { %>
+        <tr>
+          <td data-label= 'item' class='text-center'>
+            <img src="<%= sessionitem.filename %>" style="width: 50px; height: 50px;" alt="<%= sessionitem.title %>" class="cart-item-image">
+          </td>
+          <td data-label= 'orderid' class='text-center'><%= sessionitem.orderid %></td>
+          <td data-label= 'itemid' class='text-center'><%= sessionitem.itemid %></td>
+          <td data-label= 'tile' class='text-center'><%= sessionitem.title %></td>
+          <td data-label= 'price' class='text-center'><%= sessionitem.price %></td>
+          <td data-label= 'quantity' class='text-center'><%= sessionitem.quantity %></td>
+          <td data-label= 'total' class='text-center'><%=sessionitem.price * sessionitem.quantity %></td>
+          
+          <td>
+            <button class="btn btn-warning delete-btn" style="color: #ffffff;" data-itemid="<%= sessionitem.itemid %>">Delete</button>
+          </td>
+        </tr>
+      <% }); %>
+
+      <tr>
+        <td colspan='2'></td>
+       <td class='text-center' colspan='4'></b><strong>Payable GH₵<%=payable%>.00</strong></b></td>
+
+
+       <td class='text-center' colspan='1'>
+       <button type='button' id="placeOrderBtn" class="btn btn-submit" style="background-color: rgb(20, 151, 15); color: white;" data-toggle='modal' data-target='#exampleModal'>Order <svg width="20px" height="20px" viewBox="0 0 24.00 24.00" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M7.5 18C8.32843 18 9 18.6716 9 19.5C9 20.3284 8.32843 21 7.5 21C6.67157 21 6 20.3284 6 19.5C6 18.6716 6.67157 18 7.5 18Z" stroke="#000000" stroke-width="1.5"></path> <path d="M16.5 18.0001C17.3284 18.0001 18 18.6716 18 19.5001C18 20.3285 17.3284 21.0001 16.5 21.0001C15.6716 21.0001 15 20.3285 15 19.5001C15 18.6716 15.6716 18.0001 16.5 18.0001Z" stroke="#000000" stroke-width="1.5"></path> <path d="M11 10.8L12.1429 12L15 9" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path> <path d="M2 3L2.26121 3.09184C3.5628 3.54945 4.2136 3.77826 4.58584 4.32298C4.95808 4.86771 4.95808 5.59126 4.95808 7.03836V9.76C4.95808 12.7016 5.02132 13.6723 5.88772 14.5862C6.75412 15.5 8.14857 15.5 10.9375 15.5H12M16.2404 15.5C17.8014 15.5 18.5819 15.5 19.1336 15.0504C19.6853 14.6008 19.8429 13.8364 20.158 12.3075L20.6578 9.88275C21.0049 8.14369 21.1784 7.27417 20.7345 6.69708C20.2906 6.12 18.7738 6.12 17.0888 6.12H11.0235M4.95808 6.12H7" stroke="#000000" stroke-width="1.5" stroke-linecap="round"></path> </g></svg></button>
+      </td>
+
+
+       <td class='text-center'>
+       <a href='/cart/clear?action=clear'>
+       <button class='btn btn-danger'>Clear All<svg width='15px' height='15px' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'>
+<path d='M14 16.16L10.04 12.2' stroke='#292D32' stroke-width='1.5' stroke-miterlimit='10' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M13.96 12.24L10 16.2' stroke='#292D32' stroke-width='1.5' stroke-miterlimit='10' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M10 6H14C16 6 16 5 16 4C16 2 15 2 14 2H10C9 2 8 2 8 4C8 6 9 6 10 6Z' stroke='#292D32' stroke-width='1.5' stroke-miterlimit='10' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M16 4.02002C19.33 4.20002 21 5.43002 21 10V16C21 20 20 22 15 22H9C4 22 3 20 3 16V10C3 5.44002 4.67 4.20002 8 4.02002' stroke='#292D32' stroke-width='1.5' stroke-miterlimit='10' stroke-linecap='round' stroke-linejoin='round'/>
+</svg></button> </a>
+       </td> 
+
+       </tr>
+    </tbody>
+  </table>
+
+<% } else { %>
+  <p>Your cart is empty.</p>
+<% } %>
+</body>
+</html>
+
+<script>
+placeOrderBtn.addEventListener('click', () => {
+  const items = [];
+
+  document.querySelectorAll('tbody tr').forEach(row => {
+    const orderid = row.children[1]?.textContent?.trim(); // Extract orderid from the table (generated in cart.js)
+    const itemid = row.children[2]?.textContent?.trim();
+    const title = row.children[3]?.textContent?.trim();
+    const price = parseFloat(row.children[4]?.textContent?.trim()) || 0;
+    const quantity = parseInt(row.children[5]?.textContent?.trim()) || 0;
+    const total = parseFloat(row.children[6]?.textContent?.trim()) || 0; // Extract the calculated total
+    const filename = row.querySelector('.cart-item-image')?.getAttribute('src'); // Get the image source
+
+    if (itemid && title && quantity > 0 && filename) {
+      items.push({
+        orderid: orderid, // Send the orderid associated with the cart item
+        title: title,     // Send the title
+        itemid: itemid,
+        price: price,
+        quantity: quantity,
+        filename: filename, // Send the filename
+        itemtotal: total    // Send the calculated total
+      });
+    }
+  });
+
+  fetch('/order', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(items),
+  })
+  .then(response => {
+    if(response.ok){
+    alert("order placed successfully");
+    window.location.href="/all"
+  }
+  alert("an error occured while placing order");
+   
+  }
+)
+  .catch(error => {
+    console.log(error);
+  });
+});
+
+</script>
+
+<script>
+ document.addEventListener('DOMContentLoaded', () => {
+    const deleteButtons = document.querySelectorAll('.delete-btn');
+
+    deleteButtons.forEach(button => {
+        button.addEventListener('click', async (event) => {
+            const itemIdToDelete = event.target.dataset.itemid;
+            const cartRow = event.target.closest('tr'); // Find the table row to remove
+
+            try {
+                const response = await fetch(`/cart/${itemIdToDelete}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json' // Important if you were sending data
+                    }
+                });
+
+                if (!response.ok) {
+                    const error = await response.json(); // Try to parse error message as JSON
+                    alert(`Error deleting item: ${error.message || 'Something went wrong'}`);
+                    return;
+                }
+
+                const data = await response.json();
+                console.log('Item deleted:', data);
+
+                if (cartRow) {
+                    cartRow.remove();
+                }
+
+            } catch (error) {
+                console.error('Error deleting item:', error);
+                alert('Failed to delete item.');
+            }
+        });
+    });
+});
+</script>
+
+
+
+
+
+</body>
+</html>
+
+
+
+
+

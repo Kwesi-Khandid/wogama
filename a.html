@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 0;
+            background-color: #f4f6f8;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .app-header {
+            background-color: #1b9b22;
+            color: #fff;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .logo img {
+            max-height: 40px;
+            vertical-align: middle;
+            margin-right: 10px;
+        }
+
+        .menu ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+        }
+
+        .menu li {
+            margin-left: 20px;
+        }
+
+        .menu a {
+            color: #fff;
+            text-decoration: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            transition: background-color 0.3s ease;
+        }
+
+        .menu a:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .app-content {
+            display: flex;
+            flex-grow: 1;
+        }
+
+        .sidebar {
+            background-color: #2e7d32;
+            color: #fff;
+            width: 250px;
+            padding: 20px;
+            transition: transform 0.3s ease-in-out; /* For smooth toggle */
+        }
+
+        .sidebar.collapsed {
+            transform: translateX(-250px); /* Hide the sidebar */
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 20px;
+            border: none;
+            border-radius: 5px;
+            background-color: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar-menu li a {
+            display: block;
+            color: #eee;
+            padding: 10px 0;
+            text-decoration: none;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            transition: background-color 0.3s ease;
+        }
+
+        .sidebar-menu li a:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .main-content {
+            flex-grow: 1;
+            padding: 20px;
+        }
+
+        .widget-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .widget {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .right-sidebar {
+            background-color: #f0f0f0;
+            width: 300px;
+            padding: 20px;
+            border-left: 1px solid #ddd;
+        }
+
+        .toggle-button {
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 1.5em;
+            cursor: pointer;
+            padding: 0;
+            margin-left: 15px;
+            display: none; /* Initially hidden on larger screens */
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 1024px) {
+            .app-content {
+                /* Still stack sidebar and main content */
+            }
+            .sidebar {
+                width: 250px; /* Keep the width for the toggle effect */
+                padding: 15px;
+                margin-bottom: 20px;
+                position: fixed; /* Overlay other content */
+                top: 60px; /* Adjust based on header height */
+                left: 0;
+                z-index: 10; /* Ensure it's above other content */
+                transform: translateX(0); /* Initially visible */
+            }
+            .sidebar.collapsed {
+                transform: translateX(-250px);
+            }
+            .main-content {
+                /* Add padding to the left to compensate for the visible sidebar */
+                padding-left: 20px;
+            }
+            .main-content.sidebar-open {
+                padding-left: 270px; /* Adjust based on sidebar width + padding */
+            }
+            .right-sidebar {
+                width: 100%;
+                padding: 15px;
+                border-left: none;
+                border-top: 1px solid #ddd;
+            }
+            .toggle-button {
+                display: block; /* Show the toggle button */
+            }
+            .menu ul {
+                display: flex; /* Show the main menu again on larger tablets */
+            }
+        }
+
+        @media (max-width: 768px) {
+            .menu ul {
+                display: none; /* Hide main menu on smaller screens */
+            }
+            .app-header {
+                justify-content: space-between;
+            }
+            .main-content {
+                padding-left: 15px; /* Adjust padding when sidebar might be overlaying */
+            }
+            .main-content.sidebar-open {
+                padding-left: 265px; /* Adjust for overlaying sidebar */
+            }
+        }
+
+        @media (max-width: 600px) {
+            .widget-container {
+                grid-template-columns: 1fr;
+            }
+            .sidebar {
+                top: 55px; /* Adjust for potentially smaller header */
+            }
+        }
+    </style>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <div class="logo">
+                <a href="#"><img src="wogama.png" alt="Logo"></a>
+            </div>
+            <button class="toggle-button" aria-label="Toggle Sidebar">☰</button>
+            <nav class="menu">
+                <ul>
+                    <li><a href="#">Dashboard</a></li>
+                    <li><a href="#">User Is</a></li>
+                    <li><a href="#">Users</a></li>
+                    <li><a href="#">Settings</a></li>
+                    <li><a href="#">Help</a></li>
+                </ul>
+            </nav>
+        </header>
+        <div class="app-content">
+            <aside class="sidebar">
+                <div class="search-bar">
+                    <input type="text" placeholder="Search...">
+                </div>
+                <ul class="sidebar-menu">
+                    <li><a href="#">Tea lylov</a></li>
+                    <li><a href="#">Adkunt Soine</a></li>
+                    <li><a href="#">Menge Lohe</a></li>
+                    <li><a href="#">Soae Rolm</a></li>
+                    <li><a href="#">Comninary</a></li>
+                    <li><a href="#">Molninary</a></li>
+                    <li><a href="#">Optiq Cation</a></li>
+                </ul>
+            </aside>
+            <main class="main-content">
+                <div class="widget-container">
+                    <div class="widget">
+                        <h3>Widget 1</h3>
+                        <p>Some content for widget 1.</p>
+                    </div>
+                    <div class="widget">
+                        <h3>Widget 2</h3>
+                        <p>Some content for widget 2.</p>
+                    </div>
+                </div>
+            </main>
+            <aside class="right-sidebar">
+                <h3>Right Sidebar</h3>
+                <p>Content for the right sidebar.</p>
+            </aside>
+        </div>
+    </div>
+    <script>
+        const toggleButton = document.querySelector('.toggle-button');
+        const sidebar = document.querySelector('.sidebar');
+        const mainContent = document.querySelector('.main-content');
+
+        toggleButton.addEventListener('click', () => {
+            sidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('sidebar-open');
+        });
+
+        // Optionally, close the sidebar if the user clicks outside of it when it's open (for smaller screens)
+        document.addEventListener('click', (event) => {
+            if (window.innerWidth <= 1024 && !sidebar.contains(event.target) && !toggleButton.contains(event.target) && !sidebar.classList.contains('collapsed')) {
+                sidebar.classList.add('collapsed');
+                mainContent.classList.remove('sidebar-open');
+            }
+        });
+    </script>
+</body>
+</html>

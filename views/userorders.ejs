@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>orders page</title>
+  <link rel="stylesheet" href="maincss/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/css/intlTelInput.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/js/intlTelInput.min.js"></script>
+<style>
+ 
+table {
+  border: 1px solid #ccc;
+  border-collapse: collapse;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  table-layout: fixed;
+}
+
+table caption {
+  font-size: 1.5em;
+  margin: .5em 0 .75em;
+}
+
+table tr {
+  background-color: #f8f8f8;
+  border: 1px solid #ddd;
+  padding: .35em;
+}
+
+table th,
+table td {
+  padding: .625em;
+  text-align: center;
+}
+
+table th {
+  font-size: .85em;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+@media screen and (max-width: 600px) {
+  table {
+    border: 0;
+  }
+
+  table caption {
+    font-size: 1.3em;
+  }
+
+  table thead {
+    border: none;
+    clip: rect(0 0 0 0);
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    padding: 0;
+    position: absolute;
+    width: 1px;
+  }
+
+  table tr {
+    border-bottom: 3px solid #ddd;
+    display: block;
+    margin-bottom: .625em;
+  }
+
+ /*Here we are setting each td display to block*/
+  table td {
+    border-bottom: 1px solid #ddd;
+    display: block;
+    font-size: .8em;
+    text-align: right;
+  }
+
+/*
+Now the other data-label that we have added on each td comes into play.
+*/
+
+  table td::before {
+    content: attr(data-label);
+    float: left;
+    font-weight: bold;
+    text-transform: uppercase;
+  }
+
+  table td:last-child {
+    border-bottom: 0;
+  }
+}
+/* general styling */
+body {
+  font-family: "Open Sans", sans-serif;
+  line-height: 1.25;
+}
+
+   @media(min-width: 576px){
+  .container{
+    max-width: 540px;
+  }
+}
+
+@media(min-width: 768px){
+  .container{
+    max-width: 720px;
+  }
+}
+
+.container{
+    width:100%;
+    margin: 3.2rem auto 0 auto;
+}
+
+
+</style>
+
+
+<body>
+  <% if (sessionuser) { %>
+  <table class="table-hover">
+    <thead class='thead-light'>
+      <tr>
+        <th></th>
+        <th>Order No.</th>
+        <th>Name</th>
+        <th>Price</th>
+        <th>Quantity</th>
+        <th>Total</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% for(const userorder of userorders){ %>
+        <tr>
+          <td data-label= 'item' class='text-center'>
+            <img src="<%= userorder.filename %>" style="width: 50px; height: 50px;" alt="<%=userorder.title %>" class="cart-item-image">
+          </td>
+          <td data-label= 'orderid' class='text-center'><%= userorder.orderid %></td>
+          <td data-label= 'tile' class='text-center'><%= userorder.itemname %></td>
+          <td data-label= 'price' class='text-center'><%= userorder.price %></td>
+          <td data-label= 'quantity' class='text-center'><%= userorder.quantity %></td>
+          <td data-label= 'total' class='text-center'><%=userorder.total%></td>
+          
+          <td>
+            <button class="btn btn-danger delete-btn" style="color: #ffffff;"><a href="/userorders/<%= userorder.orderid %>""  style="color: rgb(255, 255, 255); text-decoration: none;" >Delete</a></button>
+          </td>
+        </tr>
+      <% } %>
+
+      
+    </tbody>
+  </table>
+
+<% } else { %>
+  <p><script>window.location.href="/"</script></p>
+<% } %>
+</body>
+</html>
+
+
+<script>
+ document.addEventListener('DOMContentLoaded', () => {
+    const deleteButtons = document.querySelectorAll('.delete-btn');
+
+    deleteButtons.forEach(button => {
+        button.addEventListener('click', async (event) => {
+            const itemIdToDelete = event.target.dataset.orderid;
+            const cartRow = event.target.closest('tr'); // Find the table row to remove
+
+            try {
+                const response = await fetch(`/userorders/${itemIdToDelete}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json' // Important if you were sending data
+                    }
+                });
+
+                if (!response.ok) {
+                    const error = await response.json(); // Try to parse error message as JSON
+                    alert(`Error deleting item: ${error.message || 'Something went wrong'}`);
+                    return;
+                }
+
+                const data = await response.json();
+                console.log('Item deleted:', data);
+
+            } catch (error) {
+                console.error('Error deleting item:', error);
+                alert('Failed to delete item.');
+            }
+        });
+    });
+});
+</script>
+
+</body>
+</html>
+
+
+
+
+
